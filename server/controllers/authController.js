@@ -157,12 +157,12 @@ const googleCallback = (req, res) => {
       createdAt:    user.createdAt,
     }));
 
-    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5175';
 
     // Redirect to client auth callback with token + user in query params
     res.redirect(`${clientUrl}/auth/callback?token=${token}&user=${userPayload}`);
   } catch (err) {
-    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5175';
     res.redirect(`${clientUrl}/login?error=callback_failed`);
   }
 };

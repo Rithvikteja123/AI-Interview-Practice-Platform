@@ -2,23 +2,34 @@ import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Plus, LogIn, Clock, User, Settings,
-  LogOut, ChevronLeft, ChevronRight, Code2
+  LogOut, ChevronLeft, ChevronRight, Briefcase, GraduationCap
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-
-const NAV_ITEMS = [
-  { to: '/dashboard',  icon: LayoutDashboard, label: 'Dashboard'       },
-  { to: '/create',     icon: Plus,            label: 'Create Interview' },
-  { to: '/join',       icon: LogIn,           label: 'Join Interview'  },
-  { to: '/sessions',   icon: Clock,           label: 'Session History' },
-  { to: '/profile',    icon: User,            label: 'Profile'         },
-  { to: '/settings',   icon: Settings,        label: 'Settings'        },
-];
+import Logo from '../common/Logo';
 
 const AppLayout = ({ children }) => {
   const { user, logout } = useAuth();
   const navigate         = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
+
+  const isInterviewer = user?.role === 'interviewer';
+
+  // Role-customized navigation items
+  const NAV_ITEMS = isInterviewer
+    ? [
+        { to: '/dashboard',  icon: LayoutDashboard, label: 'Dashboard' },
+        { to: '/create',     icon: Plus,            label: 'Create Interview' },
+        { to: '/sessions',   icon: Clock,           label: 'Interview Reports' },
+        { to: '/profile',    icon: User,            label: 'Profile' },
+        { to: '/settings',   icon: Settings,        label: 'Settings' },
+      ]
+    : [
+        { to: '/dashboard',  icon: LayoutDashboard, label: 'Dashboard' },
+        { to: '/join',       icon: LogIn,           label: 'Join Room' },
+        { to: '/sessions',   icon: Clock,           label: 'Session History' },
+        { to: '/profile',    icon: User,            label: 'Profile' },
+        { to: '/settings',   icon: Settings,        label: 'Settings' },
+      ];
 
   const handleLogout = () => {
     logout();
@@ -35,10 +46,7 @@ const AppLayout = ({ children }) => {
       <aside className="app-sidebar">
         {/* Logo */}
         <div className="app-sidebar__logo">
-          <div className="app-sidebar__logo-icon">
-            <img src="/acemock-logo.png" alt="AceMock Logo" />
-          </div>
-          {!collapsed && <span className="app-sidebar__logo-text">AceMock</span>}
+          <Logo size="small" showWordmark={!collapsed} />
         </div>
 
         {/* Collapse toggle */}
@@ -84,7 +92,17 @@ const AppLayout = ({ children }) => {
             {!collapsed && (
               <div className="app-sidebar__user-info">
                 <span className="app-sidebar__user-name">{user?.name}</span>
-                <span className="app-sidebar__user-role">{user?.role}</span>
+                <span className="app-sidebar__user-role">
+                  {isInterviewer ? (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', color: '#8b5cf6' }}>
+                      <Briefcase size={11} /> Interviewer
+                    </span>
+                  ) : (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', color: '#0ea5e9' }}>
+                      <GraduationCap size={11} /> Student
+                    </span>
+                  )}
+                </span>
               </div>
             )}
           </div>

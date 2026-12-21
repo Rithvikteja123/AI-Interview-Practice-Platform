@@ -9,9 +9,15 @@ const registerWebRTCHandlers = require('./webrtcSocket');
 const activeRooms = {};
 
 const initSocket = (server) => {
+  const allowedOrigins = Array.from(new Set([
+    process.env.CLIENT_URL,
+    'http://localhost:5173',
+    'http://localhost:5175',
+  ].filter(Boolean)));
+
   const io = new Server(server, {
     cors: {
-      origin: process.env.CLIENT_URL || 'http://localhost:3000',
+      origin: allowedOrigins,
       methods: ['GET', 'POST'],
       credentials: true,
     },

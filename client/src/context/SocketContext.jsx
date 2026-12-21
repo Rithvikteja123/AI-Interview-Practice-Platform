@@ -89,8 +89,8 @@ export const SocketProvider = ({ children }) => {
   }, []);
 
   // Room Join
-  const joinRoom = (roomCode, userId, name) => {
-    const payload = { roomCode, userId, name };
+  const joinRoom = (roomCode, userId, name, role) => {
+    const payload = { roomCode, userId, name, role };
     sessionInfoRef.current = payload;
 
     if (!socket.connected) {
@@ -120,14 +120,15 @@ export const SocketProvider = ({ children }) => {
   };
 
   // Send Chat Message
-  const sendChatMessage = (roomCode, message, sender) => {
+  const sendChatMessage = (roomCode, message, sender, role = 'candidate') => {
     const messageObj = {
       message,
       sender,
+      role,
       timestamp: new Date(),
     };
     setChatMessages((prev) => [...prev, messageObj]);
-    socket.emit('send-message', { roomCode, message, sender });
+    socket.emit('send-message', { roomCode, message, sender, role });
   };
 
   // Send Typing Indicators

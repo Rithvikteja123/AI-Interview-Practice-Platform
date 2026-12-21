@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { useSocket } from '../context/SocketContext';
 import { Code2, History, X } from 'lucide-react';
+import LanguageSelector from './CodeRunner/LanguageSelector';
 
 const CodeEditor = ({ roomCode, roomStatus, timeline, onSelectTimelineSnapshot }) => {
   const { code, sendCodeChange } = useSocket();
@@ -34,16 +35,10 @@ const CodeEditor = ({ roomCode, roomStatus, timeline, onSelectTimelineSnapshot }
             </button>
           )}
 
-          <select
-            value={language}
-            onChange={(e) => setLanguage(e.target.value)}
-            className="language-selector"
-          >
-            <option value="javascript">JavaScript</option>
-            <option value="python">Python</option>
-            <option value="cpp">C++</option>
-            <option value="java">Java</option>
-          </select>
+          <LanguageSelector
+            language={language}
+            setLanguage={setLanguage}
+          />
         </div>
       </div>
 

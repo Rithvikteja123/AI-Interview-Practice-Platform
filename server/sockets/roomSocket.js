@@ -5,7 +5,7 @@ const Room = require('../models/Room');
 
 const registerRoomHandlers = (io, socket, activeRooms) => {
   // Join room event
-  socket.on('join-room', ({ roomCode, userId, name }) => {
+  socket.on('join-room', ({ roomCode, userId, name, role }) => {
     if (!roomCode || !userId || !name) return;
 
     const code = roomCode.toUpperCase();
@@ -20,16 +20,18 @@ const registerRoomHandlers = (io, socket, activeRooms) => {
     activeRooms[code][socket.id] = {
       userId,
       name,
+      role: role || 'candidate',
       isTyping: false,
       socketId: socket.id,
     };
 
-    console.log(`👤 User ${name} (${userId}) joined room ${code}`);
+    console.log(`👤 User ${name} (${userId}, ${role || 'candidate'}) joined room ${code}`);
 
     // Broadcast updated list of online participants to the room
     io.to(code).emit('user-joined', {
       userId,
       name,
+      role: role || 'candidate',
       participants: Object.values(activeRooms[code]),
     });
   });

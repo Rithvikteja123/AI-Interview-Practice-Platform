@@ -14,6 +14,13 @@ const req = async (path, options = {}) => {
   const data = await res.json();
 
   if (!res.ok || data.success === false) {
+    if (res.status === 401) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      if (typeof window !== 'undefined' && !['/login', '/register', '/'].includes(window.location.pathname)) {
+        window.location.href = '/login?error=session_expired';
+      }
+    }
     throw new Error(data.message || `Request failed: ${res.status}`);
   }
 
@@ -27,7 +34,7 @@ export const authAPI = {
                                 req('/api/auth/register',  { method: 'POST', body: JSON.stringify({ name, email, password, role }) }),
   me:       ()                => req('/api/auth/me'),
   /** Returns the full URL to kick off the Google OAuth redirect */
-  googleAuthUrl: ()           => `${BASE_URL}/api/auth/google`,
+  googleAuthUrl: (role = 'candidate') => `${BASE_URL}/api/auth/google?role=${role}`,
 };
 
 // ── Rooms API ─────────────────────────────────────────

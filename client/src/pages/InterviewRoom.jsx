@@ -57,6 +57,10 @@ const InterviewRoom = () => {
     remoteStreams,
     isMuted,
     isCameraOff,
+    isScreenSharing,
+    toggleMic,
+    toggleCamera,
+    toggleScreenShare,
     permissionState,
     requestMedia,
     announceReady,
@@ -204,7 +208,8 @@ const InterviewRoom = () => {
         if (!res.ok || !data.success) throw new Error(data.message || 'Failed to load room');
         setRoom(data.room);
         setSession(data.session);
-        joinRoom(roomCode, currentUser._id || currentUser.id, currentUser.name);
+        const userRole = currentUser.role || (currentUser._id === (data.room?.host?._id || data.room?.host) ? 'interviewer' : 'candidate');
+        joinRoom(roomCode, currentUser._id || currentUser.id, currentUser.name, userRole);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -215,6 +220,13 @@ const InterviewRoom = () => {
     fetchRoom();
     return () => leaveRoom(roomCode);
   }, [roomCode, navigate]);
+
+  // ── Auto-request media on mount for smooth camera/mic start ──
+  useEffect(() => {
+    if (permissionState === 'prompt') {
+      requestMedia();
+    }
+  }, [permissionState, requestMedia]);
 
   // ── Announce signaling ready when joined & media choice made ──
   useEffect(() => {
@@ -305,7 +317,7 @@ const InterviewRoom = () => {
 
     mergedMediaState[p.userId] = {
       isMuted: isLocal ? isMuted : (ms.isMuted !== undefined ? ms.isMuted : false),
-      isCameraOff: isLocal ? isCameraOff : (ms.isCameraOff !== undefined ? ms.isCameraOff : true),
+      isCameraOff: isLocal ? isCameraOff : (ms.isCameraOff !== undefined ? ms.isCameraOff : (stream ? false : true)),
       isSpeaking: isLocal ? localIsSpeaking : (ms.isSpeaking !== undefined ? ms.isSpeaking : false),
       stream: stream || null,
     };
@@ -387,12 +399,19 @@ const InterviewRoom = () => {
                 onSelectTimelineSnapshot={handleSelectSnapshot}
                 recordActivity={trustScore.recordActivity}
                 activeProblemId={room?.problems?.[room?.currentProblemIndex || 0]?._id}
+                isHost={isHost}
+                userRole={user?.role}
               />
             </div>
           </div>
           <ControlBar
             onLeave={handleLeave}
-            roomStatus={room?.status}
+            onToggleMic={toggleMic}
+            onToggleCamera={toggleCamera}
+            onToggleScreenShare={toggleScreenShare}
+            isMuted={isMuted}
+            isCameraOff={isCameraOff}
+            isScreenSharing={isScreenSharing}
           />
         </div>
 
@@ -439,8 +458,8 @@ const InterviewRoom = () => {
         </div>
       )}
 
-      {/* Floating real-time alert stack */}
-      <MonitorAlert alerts={alerts} />
+      {/* Floating real-time alert stack (Host/Interviewer only) */}
+      {isHost && <MonitorAlert alerts={alerts} />}
     </div>
   );
 };

@@ -3,7 +3,7 @@
  */
 const registerChatHandlers = (io, socket, activeRooms) => {
   // Send chat message
-  socket.on('send-message', ({ roomCode, message, sender }) => {
+  socket.on('send-message', ({ roomCode, message, sender, role }) => {
     if (!roomCode || !message || !sender) return;
 
     const code = roomCode.toUpperCase();
@@ -12,6 +12,7 @@ const registerChatHandlers = (io, socket, activeRooms) => {
     socket.to(code).emit('receive-message', {
       message,
       sender,
+      role: role || 'candidate',
       timestamp: new Date(),
     });
   });

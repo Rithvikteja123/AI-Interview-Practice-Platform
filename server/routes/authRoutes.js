@@ -9,24 +9,31 @@ const router = express.Router();
 router.post('/register', register);
 router.post('/login',    login);
 
-// ── Google OAuth 2.0 (Manual — no passport-google-oauth20) ──
 // Step 1: Redirect user to Google's consent screen
 router.get('/google', (req, res) => {
-  res.redirect(getGoogleAuthURL());
+  const role = req.query.role || 'candidate';
+  res.redirect(getGoogleAuthURL(role));
 });
 
 // Step 2: Google redirects back here after consent
 router.get('/google/callback', async (req, res) => {
-  const { code, error } = req.query;
-  const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+  const { code, state, error } = req.query;
+  const clientUrl = process.env.CLIENT_URL || 'http://localhost:5175';
 
   if (error || !code) {
     return res.redirect(`${clientUrl}/login?error=google_failed`);
   }
 
   try {
-    const user = await handleGoogleCallback(code);
-    // Attach user to req so the googleCallback controller can issue a JWT
+    let role = 'candidate';
+    if (state) {
+      try {
+        const parsed = typeof state === 'string' ? JSON.parse(decodeURIComponent(state)) : state;
+        if (parsed && parsed.role) role = parsed.role;
+      } catch (_) {}
+    }
+
+    const user = await handleGoogleCallback(code, role);
     req.user = user;
     googleCallback(req, res);
   } catch (err) {

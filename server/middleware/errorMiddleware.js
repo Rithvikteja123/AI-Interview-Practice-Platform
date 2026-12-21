@@ -45,10 +45,10 @@ const errorHandler = (err, req, res, next) => {
       .join('. ');
   }
 
+  // Never expose internal stack traces to clients
   res.status(statusCode).json({
     success: false,
     message,
-    ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
   });
 };
 

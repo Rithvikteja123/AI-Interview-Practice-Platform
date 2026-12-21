@@ -11,14 +11,15 @@ const GOOGLE_USERINFO_URL = 'https://www.googleapis.com/oauth2/v3/userinfo';
 /**
  * Build the Google OAuth consent-screen redirect URL.
  */
-function getGoogleAuthURL() {
+function getGoogleAuthURL(role = 'candidate') {
   const params = new URLSearchParams({
     client_id:     process.env.GOOGLE_CLIENT_ID,
-    redirect_uri:  process.env.GOOGLE_CALLBACK_URL,
+    redirect_uri:  process.env.GOOGLE_CALLBACK_URL || 'http://localhost:5001/api/auth/google/callback',
     response_type: 'code',
     scope:         'profile email',
     access_type:   'offline',
     prompt:        'consent',
+    state:         JSON.stringify({ role }),
   });
   return `${GOOGLE_AUTH_URL}?${params.toString()}`;
 }
@@ -27,13 +28,13 @@ function getGoogleAuthURL() {
  * Exchange the authorization code for tokens, then fetch the user profile.
  * Returns a normalized user object (created or found in MySQL).
  */
-async function handleGoogleCallback(code) {
+async function handleGoogleCallback(code, role = 'candidate') {
   // 1. Exchange code → tokens
   const { data: tokenData } = await axios.post(GOOGLE_TOKEN_URL, {
     code,
     client_id:     process.env.GOOGLE_CLIENT_ID,
     client_secret: process.env.GOOGLE_CLIENT_SECRET,
-    redirect_uri:  process.env.GOOGLE_CALLBACK_URL,
+    redirect_uri:  process.env.GOOGLE_CALLBACK_URL || 'http://localhost:5001/api/auth/google/callback',
     grant_type:    'authorization_code',
   });
 
@@ -75,7 +76,7 @@ async function handleGoogleCallback(code) {
       googleId,
       provider:     'google',
       profileImage,
-      role:         'candidate',
+      role:         role || 'candidate',
     });
   }
 

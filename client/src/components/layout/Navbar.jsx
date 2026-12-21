@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Copy, Check, LogOut, Play, Square } from 'lucide-react';
 import TrustScoreWidget from '../analytics/TrustScoreWidget';
+import Logo from '../common/Logo';
 
 // ─────────────────────────────────────────────────────────────
 // Navbar  (replaces Header, moved to components/layout/)
@@ -40,16 +41,9 @@ const Navbar = ({
     <header className="workspace-header" role="banner">
       {/* ── Left: Logo + Room ── */}
       <div className="header-left">
-        <div className="logo-container">
-          <img
-            src="/acemock-logo.png"
-            alt="AceMock Logo"
-            className="navbar-logo-img"
-          />
-          <span className="navbar-wordmark">AceMock</span>
-        </div>
+        <Logo size="small" />
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', marginLeft: '0.5rem' }}>
           <div className="room-badge" id="room-badge">
             <span>Room: {roomCode}</span>
             <button onClick={handleCopy} title="Copy room code" id="btn-copy-room">

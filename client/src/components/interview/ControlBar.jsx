@@ -1,65 +1,57 @@
-import React, { useState } from 'react';
-import { Mic, MicOff, Video, VideoOff, LogOut, PhoneOff } from 'lucide-react';
-
-// ─────────────────────────────────────────────────────────────
-// ControlBar
-// Mic toggle + Camera toggle + Leave button.
-// In Step 4, toggling mic/cam will call MediaContext to
-// enable/disable tracks on the live RTCPeerConnection.
-// ─────────────────────────────────────────────────────────────
+import React from 'react';
+import { Mic, MicOff, Video, VideoOff, Monitor, MonitorOff, PhoneOff } from 'lucide-react';
 
 const ControlBar = ({
   onLeave,
   onToggleMic,
   onToggleCamera,
-  isMuted     = false,
-  isCameraOff = false,
-  roomStatus,
+  onToggleScreenShare,
+  isMuted          = false,
+  isCameraOff      = false,
+  isScreenSharing  = false,
 }) => {
-  // Local optimistic UI state (Step 4 will lift this to MediaContext)
-  const [micMuted,   setMicMuted]   = useState(isMuted);
-  const [camOff,     setCamOff]     = useState(isCameraOff);
-
-  const handleMic = () => {
-    const next = !micMuted;
-    setMicMuted(next);
-    onToggleMic?.(next);
-  };
-
-  const handleCam = () => {
-    const next = !camOff;
-    setCamOff(next);
-    onToggleCamera?.(next);
-  };
-
   return (
     <div className="control-bar" role="toolbar" aria-label="Meeting controls">
       {/* Mic Toggle */}
       <button
         id="ctrl-mic"
-        onClick={handleMic}
-        className={`control-btn ${micMuted ? 'control-btn--off' : 'control-btn--on'}`}
-        title={micMuted ? 'Unmute microphone' : 'Mute microphone'}
-        aria-pressed={micMuted}
+        onClick={onToggleMic}
+        className={`control-btn ${isMuted ? 'control-btn--off' : 'control-btn--on'}`}
+        title={isMuted ? 'Unmute microphone' : 'Mute microphone'}
+        aria-pressed={isMuted}
       >
         <div className="control-btn__icon">
-          {micMuted ? <MicOff size={18} /> : <Mic size={18} />}
+          {isMuted ? <MicOff size={18} /> : <Mic size={18} />}
         </div>
-        <span className="control-btn__label">{micMuted ? 'Unmute' : 'Mute'}</span>
+        <span className="control-btn__label">{isMuted ? 'Unmute' : 'Mute'}</span>
       </button>
 
       {/* Camera Toggle */}
       <button
         id="ctrl-cam"
-        onClick={handleCam}
-        className={`control-btn ${camOff ? 'control-btn--off' : 'control-btn--on'}`}
-        title={camOff ? 'Turn on camera' : 'Turn off camera'}
-        aria-pressed={camOff}
+        onClick={onToggleCamera}
+        className={`control-btn ${isCameraOff ? 'control-btn--off' : 'control-btn--on'}`}
+        title={isCameraOff ? 'Turn on camera' : 'Turn off camera'}
+        aria-pressed={isCameraOff}
       >
         <div className="control-btn__icon">
-          {camOff ? <VideoOff size={18} /> : <Video size={18} />}
+          {isCameraOff ? <VideoOff size={18} /> : <Video size={18} />}
         </div>
-        <span className="control-btn__label">{camOff ? 'Start Cam' : 'Stop Cam'}</span>
+        <span className="control-btn__label">{isCameraOff ? 'Start Cam' : 'Stop Cam'}</span>
+      </button>
+
+      {/* Screen Share Toggle */}
+      <button
+        id="ctrl-screen"
+        onClick={onToggleScreenShare}
+        className={`control-btn ${isScreenSharing ? 'control-btn--off' : 'control-btn--on'}`}
+        title={isScreenSharing ? 'Stop sharing screen' : 'Share screen'}
+        aria-pressed={isScreenSharing}
+      >
+        <div className="control-btn__icon">
+          {isScreenSharing ? <MonitorOff size={18} color="#2563eb" /> : <Monitor size={18} />}
+        </div>
+        <span className="control-btn__label">{isScreenSharing ? 'Stop Share' : 'Share Screen'}</span>
       </button>
 
       {/* Divider */}

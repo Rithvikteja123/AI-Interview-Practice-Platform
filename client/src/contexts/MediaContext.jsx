@@ -57,6 +57,9 @@ export const MediaProvider = ({ children }) => {
     }
   }, []);
 
+  const [isScreenSharing, setIsScreenSharing] = useState(false);
+  const screenTrackRef = useRef(null);
+
   // ── Stop all local tracks ─────────────────────────
   const stopMedia = useCallback(() => {
     if (localStream) {
@@ -84,6 +87,44 @@ export const MediaProvider = ({ children }) => {
     videoTrack.enabled = next;
     setIsCameraOff(!next);
   }, [localStream]);
+
+  // ── Toggle Screen Sharing ─────────────────────────
+  const toggleScreenShare = useCallback(async () => {
+    if (!localStream) return;
+
+    if (isScreenSharing) {
+      // Stop screen sharing, revert to camera
+      if (screenTrackRef.current) {
+        screenTrackRef.current.stop();
+        screenTrackRef.current = null;
+      }
+      setIsScreenSharing(false);
+      const camTrack = localStream.getVideoTracks()[0];
+      if (camTrack) camTrack.enabled = !isCameraOff;
+    } else {
+      try {
+        const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        const screenTrack = screenStream.getVideoTracks()[0];
+        screenTrackRef.current = screenTrack;
+        setIsScreenSharing(true);
+
+        screenTrack.onended = () => {
+          setIsScreenSharing(false);
+          screenTrackRef.current = null;
+          const camTrack = localStream.getVideoTracks()[0];
+          if (camTrack) camTrack.enabled = !isCameraOff;
+        };
+
+        // Replace track in peer connections
+        Object.values(peersRef.current).forEach((pc) => {
+          const sender = pc.getSenders().find((s) => s.track && s.track.kind === 'video');
+          if (sender) sender.replaceTrack(screenTrack);
+        });
+      } catch (err) {
+        console.warn('Screen share cancelled or error:', err);
+      }
+    }
+  }, [localStream, isScreenSharing, isCameraOff]);
 
   // ── Create peer connection for a remote socket ────
   const createPeerForSocket = useCallback((remoteSocketId, localMediaStream, isInitiator) => {
@@ -217,11 +258,13 @@ export const MediaProvider = ({ children }) => {
         remoteStreams,
         isMuted,
         isCameraOff,
+        isScreenSharing,
         permissionState,
         requestMedia,
         stopMedia,
         toggleMic,
         toggleCamera,
+        toggleScreenShare,
         announceReady,
       }}
     >

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Plus, LogIn, BarChart3, Clock, Award, Code2,
-  TrendingUp, ChevronRight, Zap
+  TrendingUp, ChevronRight, Zap, Briefcase, GraduationCap, FileCheck
 } from 'lucide-react';
 import AppLayout      from '../components/layout/AppLayout';
 import { useAuth }    from '../context/AuthContext';
@@ -33,6 +33,8 @@ export default function Dashboard() {
   const [sessions, setSessions] = useState([]);
   const [loading,  setLoading]  = useState(true);
 
+  const isInterviewer = user?.role === 'interviewer';
+
   useEffect(() => {
     roomsAPI.mySessions()
       .then(data => setSessions(data.sessions || []))
@@ -48,12 +50,20 @@ export default function Dashboard() {
   const lang             = topLanguage(sessions);
   const recentSessions   = sessions.slice(0, 5);
 
-  const STATS = [
-    { icon: BarChart3,  color: '#6366f1', label: 'Total Interviews',   value: totalInterviews },
-    { icon: Clock,      color: '#14b8a6', label: 'Hours Practiced',    value: `${hoursPracticed}h` },
-    { icon: Award,      color: '#f59e0b', label: 'Avg Trust Score',    value: avgTrust ? `${avgTrust}%` : '—' },
-    { icon: Code2,      color: '#d946ef', label: 'Top Language',       value: lang },
-  ];
+  // Role-customized statistics
+  const STATS = isInterviewer
+    ? [
+        { icon: BarChart3,  color: '#6366f1', label: 'Interviews Conducted', value: totalInterviews },
+        { icon: FileCheck,  color: '#8b5cf6', label: 'Reports & Evaluated',  value: totalInterviews },
+        { icon: Award,      color: '#14b8a6', label: 'Avg Candidate Trust',  value: avgTrust ? `${avgTrust}%` : '—' },
+        { icon: Code2,      color: '#d946ef', label: 'Top Tech Stack',       value: lang },
+      ]
+    : [
+        { icon: BarChart3,  color: '#0ea5e9', label: 'Sessions Joined',      value: totalInterviews },
+        { icon: Clock,      color: '#14b8a6', label: 'Practice Time',         value: `${hoursPracticed}h` },
+        { icon: Award,      color: '#f59e0b', label: 'Avg Focus Score',       value: avgTrust ? `${avgTrust}%` : '—' },
+        { icon: Code2,      color: '#6366f1', label: 'Top Language',          value: lang },
+      ];
 
   const initials = user?.name
     ? user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
@@ -71,25 +81,53 @@ export default function Dashboard() {
                 : <span>{initials}</span>}
             </div>
             <div>
-              <h1 className="page-title">Welcome, {user?.name?.split(' ')[0]} 👋</h1>
-              <p className="page-subtitle">Here's your interview overview</p>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <h1 className="page-title">Welcome, {user?.name?.split(' ')[0]} 👋</h1>
+                <span
+                  style={{
+                    padding: '0.2rem 0.6rem',
+                    borderRadius: '6px',
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    background: isInterviewer ? 'rgba(139,92,246,0.15)' : 'rgba(14,165,233,0.15)',
+                    color: isInterviewer ? '#8b5cf6' : '#0ea5e9',
+                    border: `1px solid ${isInterviewer ? 'rgba(139,92,246,0.3)' : 'rgba(14,165,233,0.3)'}`,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.3rem',
+                  }}
+                >
+                  {isInterviewer ? <Briefcase size={12} /> : <GraduationCap size={12} />}
+                  {isInterviewer ? 'Interviewer' : 'Student'}
+                </span>
+              </div>
+              <p className="page-subtitle">
+                {isInterviewer
+                  ? 'Manage candidate interviews, evaluate code, and review AI reports'
+                  : 'Join interview sessions, solve coding problems, and track performance'}
+              </p>
             </div>
           </div>
+
           <div className="page-header__actions">
-            <button
-              id="dashboard-create-btn"
-              onClick={() => navigate('/create')}
-              className="gradient-btn"
-            >
-              <Plus size={16} /> Create Interview
-            </button>
-            <button
-              id="dashboard-join-btn"
-              onClick={() => navigate('/join')}
-              className="secondary-btn"
-            >
-              <LogIn size={16} /> Join Interview
-            </button>
+            {isInterviewer ? (
+              <button
+                id="dashboard-create-btn"
+                onClick={() => navigate('/create')}
+                className="gradient-btn"
+              >
+                <Plus size={16} /> Create Interview Session
+              </button>
+            ) : (
+              <button
+                id="dashboard-join-btn"
+                onClick={() => navigate('/join')}
+                className="gradient-btn"
+                style={{ background: 'linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%)' }}
+              >
+                <LogIn size={16} /> Join Interview Room
+              </button>
+            )}
           </div>
         </div>
 
@@ -110,51 +148,86 @@ export default function Dashboard() {
 
         {/* ── Quick Actions ── */}
         <div className="dashboard-quick-actions">
-          <button
-            className="quick-action-card glass"
-            onClick={() => navigate('/create')}
-          >
-            <div className="quick-action-card__icon" style={{ background: '#6366f118', border: '1px solid #6366f133' }}>
-              <Zap size={22} color="#6366f1" />
-            </div>
-            <div>
-              <div className="quick-action-card__title">Create Interview</div>
-              <div className="quick-action-card__sub">Set language, difficulty & duration</div>
-            </div>
-            <ChevronRight size={18} className="quick-action-card__arrow" />
-          </button>
-          <button
-            className="quick-action-card glass"
-            onClick={() => navigate('/join')}
-          >
-            <div className="quick-action-card__icon" style={{ background: '#14b8a618', border: '1px solid #14b8a633' }}>
-              <LogIn size={22} color="#14b8a6" />
-            </div>
-            <div>
-              <div className="quick-action-card__title">Join Interview</div>
-              <div className="quick-action-card__sub">Enter a room code to join</div>
-            </div>
-            <ChevronRight size={18} className="quick-action-card__arrow" />
-          </button>
-          <button
-            className="quick-action-card glass"
-            onClick={() => navigate('/sessions')}
-          >
-            <div className="quick-action-card__icon" style={{ background: '#f59e0b18', border: '1px solid #f59e0b33' }}>
-              <TrendingUp size={22} color="#f59e0b" />
-            </div>
-            <div>
-              <div className="quick-action-card__title">Session History</div>
-              <div className="quick-action-card__sub">Review past interviews & trust scores</div>
-            </div>
-            <ChevronRight size={18} className="quick-action-card__arrow" />
-          </button>
+          {isInterviewer ? (
+            <>
+              <button
+                className="quick-action-card glass"
+                onClick={() => navigate('/create')}
+              >
+                <div className="quick-action-card__icon" style={{ background: '#6366f118', border: '1px solid #6366f133' }}>
+                  <Zap size={22} color="#6366f1" />
+                </div>
+                <div>
+                  <div className="quick-action-card__title">Create Interview</div>
+                  <div className="quick-action-card__sub">Configure language, problem & duration</div>
+                </div>
+                <ChevronRight size={18} className="quick-action-card__arrow" />
+              </button>
+              <button
+                className="quick-action-card glass"
+                onClick={() => navigate('/sessions')}
+              >
+                <div className="quick-action-card__icon" style={{ background: '#8b5cf618', border: '1px solid #8b5cf633' }}>
+                  <TrendingUp size={22} color="#8b5cf6" />
+                </div>
+                <div>
+                  <div className="quick-action-card__title">Candidate Evaluation Reports</div>
+                  <div className="quick-action-card__sub">Review AI reports, code replay & scores</div>
+                </div>
+                <ChevronRight size={18} className="quick-action-card__arrow" />
+              </button>
+              <button
+                className="quick-action-card glass"
+                onClick={() => navigate('/join')}
+              >
+                <div className="quick-action-card__icon" style={{ background: '#14b8a618', border: '1px solid #14b8a633' }}>
+                  <LogIn size={22} color="#14b8a6" />
+                </div>
+                <div>
+                  <div className="quick-action-card__title">Join via Code</div>
+                  <div className="quick-action-card__sub">Enter existing session code</div>
+                </div>
+                <ChevronRight size={18} className="quick-action-card__arrow" />
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                className="quick-action-card glass"
+                onClick={() => navigate('/join')}
+              >
+                <div className="quick-action-card__icon" style={{ background: '#0ea5e918', border: '1px solid #0ea5e933' }}>
+                  <LogIn size={22} color="#0ea5e9" />
+                </div>
+                <div>
+                  <div className="quick-action-card__title">Join Interview Room</div>
+                  <div className="quick-action-card__sub">Enter passcode or room code</div>
+                </div>
+                <ChevronRight size={18} className="quick-action-card__arrow" />
+              </button>
+              <button
+                className="quick-action-card glass"
+                onClick={() => navigate('/sessions')}
+              >
+                <div className="quick-action-card__icon" style={{ background: '#14b8a618', border: '1px solid #14b8a633' }}>
+                  <TrendingUp size={22} color="#14b8a6" />
+                </div>
+                <div>
+                  <div className="quick-action-card__title">My Practice History</div>
+                  <div className="quick-action-card__sub">Review past solved problems & feedback</div>
+                </div>
+                <ChevronRight size={18} className="quick-action-card__arrow" />
+              </button>
+            </>
+          )}
         </div>
 
         {/* ── Recent Sessions ── */}
         <div className="dashboard-section">
           <div className="dashboard-section__header">
-            <h2 className="dashboard-section__title">Recent Sessions</h2>
+            <h2 className="dashboard-section__title">
+              {isInterviewer ? 'Recent Conducted Interviews' : 'Recent Joined Sessions'}
+            </h2>
             {sessions.length > 0 && (
               <button onClick={() => navigate('/sessions')} className="text-link">
                 View all <ChevronRight size={14} />
@@ -167,9 +240,14 @@ export default function Dashboard() {
           ) : recentSessions.length === 0 ? (
             <div className="empty-state glass">
               <BarChart3 size={40} color="var(--text-muted)" />
-              <p>No sessions yet. Create your first interview!</p>
-              <button onClick={() => navigate('/create')} className="gradient-btn" style={{ marginTop: '0.5rem' }}>
-                <Plus size={14} /> Create Interview
+              <p>No sessions yet. {isInterviewer ? 'Create your first interview!' : 'Join an interview room!'}</p>
+              <button
+                onClick={() => navigate(isInterviewer ? '/create' : '/join')}
+                className="gradient-btn"
+                style={{ marginTop: '0.5rem' }}
+              >
+                {isInterviewer ? <Plus size={14} /> : <LogIn size={14} />}
+                {isInterviewer ? 'Create Interview' : 'Join Room'}
               </button>
             </div>
           ) : (
@@ -177,7 +255,7 @@ export default function Dashboard() {
               {recentSessions.map(s => {
                 const score = trustScore(s);
                 const lang  = s.room?.language || 'javascript';
-                const title = s.room?.title || `${lang.charAt(0).toUpperCase() + lang.slice(1)} Interview`;
+                const title = s.room?.title || `${lang.charAt(0).toUpperCase() + lang.slice(1)} Session`;
                 return (
                   <div key={s._id} className="session-row glass">
                     <div className="session-row__info">
@@ -187,7 +265,7 @@ export default function Dashboard() {
                       </span>
                     </div>
                     <div className="session-row__trust" style={{ color: score >= 70 ? '#14b8a6' : score >= 40 ? '#f59e0b' : '#ef4444' }}>
-                      Trust {score}%
+                      {isInterviewer ? 'Candidate Trust' : 'Focus Score'} {score}%
                     </div>
                   </div>
                 );

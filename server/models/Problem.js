@@ -29,12 +29,40 @@ const Problem = sequelize.define('Problem', {
       notEmpty: { msg: 'Difficulty is required' }
     }
   },
+  // ── Library Metadata ───────────────────────────────────
+  pattern: {
+    type: DataTypes.STRING,    // e.g. "Two Pointers", "Sliding Window"
+    allowNull: true,
+  },
+  source: {
+    type: DataTypes.STRING,    // e.g. "LeetCode", "HackerRank"
+    allowNull: true,
+  },
+  sourceUrl: {
+    type: DataTypes.STRING,    // Original problem URL
+    allowNull: true,
+  },
+  category: {
+    type: DataTypes.STRING,    // e.g. "Arrays", "Trees", "Graphs"
+    allowNull: true,
+  },
+  companies: {
+    type: DataTypes.JSON,      // Array of company names
+    defaultValue: [],
+  },
+  estimatedTime: {
+    type: DataTypes.INTEGER,   // Minutes to solve
+    allowNull: true,
+  },
+  order: {
+    type: DataTypes.INTEGER,   // Display ordering within a category
+    defaultValue: 0,
+  },
+  // ── Content (nullable for lazy AI generation) ──────────
   description: {
     type: DataTypes.TEXT,
-    allowNull: false,
-    validate: {
-      notEmpty: { msg: 'Description is required' }
-    }
+    allowNull: true,           // null = not yet generated
+    defaultValue: null,
   },
   examples: {
     type: DataTypes.JSON, // Array of objects
@@ -46,12 +74,7 @@ const Problem = sequelize.define('Problem', {
   },
   starterCode: {
     type: DataTypes.JSON, // Object { cpp, java, python, javascript }
-    defaultValue: {
-      cpp: '',
-      java: '',
-      python: '',
-      javascript: ''
-    }
+    defaultValue: null,
   },
   publicTestCases: {
     type: DataTypes.JSON, // Array of { input, expectedOutput }
@@ -65,6 +88,16 @@ const Problem = sequelize.define('Problem', {
     type: DataTypes.JSON, // Array of strings
     defaultValue: []
   },
+  // ── AI Generation Tracking ─────────────────────────────
+  aiGenerated: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: false,
+  },
+  aiGeneratedAt: {
+    type: DataTypes.DATE,
+    allowNull: true,
+  },
+  // ── Execution Limits ───────────────────────────────────
   timeLimit: {
     type: DataTypes.INTEGER, // in ms
     defaultValue: 2000,

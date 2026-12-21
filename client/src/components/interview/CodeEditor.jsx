@@ -18,6 +18,8 @@ const CodeEditor = ({
   recordActivity,
   session,
   activeProblemId,
+  isHost = false,
+  userRole = '',
 }) => {
   const { code, sendCodeChange, broadcastRunResult, runResult, setRunResult } = useSocket();
   const [language,          setLanguage]          = useState('javascript');
@@ -31,15 +33,15 @@ const CodeEditor = ({
   const [isExecuting, setIsExecuting] = useState(false);
   const [localResult, setLocalResult] = useState(null);
 
-  const isReadOnly = roomStatus === 'ended';
+  const storedRole = (() => { try { return JSON.parse(localStorage.getItem('user') || '{}').role; } catch { return ''; } })();
+  const isInterviewer = isHost || userRole === 'interviewer' || storedRole === 'interviewer';
+  const isReadOnly = isInterviewer || roomStatus === 'ended';
 
   // Listen to broadcasted run results
   useEffect(() => {
     if (runResult) {
       setLocalResult(runResult.result);
       setActiveTab('output');
-      // If we didn't just run this ourselves, we just received a broadcast
-      // Note: we might want to distinguish who ran it inside OutputPanel.
     }
   }, [runResult]);
 
@@ -105,6 +107,11 @@ const CodeEditor = ({
         <div className="editor-title">
           <Code2 size={15} color="var(--primary)" />
           <span>Workspace</span>
+          {isInterviewer && (
+            <span style={{ fontSize: '0.72rem', padding: '0.2rem 0.55rem', borderRadius: '4px', background: 'rgba(99, 102, 241, 0.15)', color: '#818cf8', fontWeight: 600, marginLeft: '0.5rem' }}>
+              🔒 Candidate Workspace (Observation Only)
+            </span>
+          )}
         </div>
 
         <div className="editor-controls">

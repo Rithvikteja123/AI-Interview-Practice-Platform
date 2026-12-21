@@ -43,7 +43,7 @@ function AppRoutes() {
       <Route path="/"             element={<Landing />} />
       <Route path="/login"        element={<PublicRoute><Login /></PublicRoute>} />
       <Route path="/register"     element={<PublicRoute><Register /></PublicRoute>} />
-      <Route path="/auth/callback" element={<AuthCallback />} />
+      <Route path="/auth/callback"   element={<AuthCallback />} />
 
       {/* Protected — Dashboard + product pages */}
       <Route path="/dashboard"  element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />

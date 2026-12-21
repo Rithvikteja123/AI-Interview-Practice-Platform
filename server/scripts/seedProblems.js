@@ -1344,19 +1344,62 @@ public class Main {
   }
 ];
 
+// ── Enrich with new schema fields ─────────────────────────────
+const metadataMap = {
+  'two-sum':            { pattern: 'Hash Map',            category: 'Arrays',              source: 'LeetCode', order: 1 },
+  'valid-parentheses':  { pattern: 'Stack',               category: 'Strings',             source: 'LeetCode', order: 2 },
+  'maximum-subarray':   { pattern: "Kadane's Algorithm",  category: 'Arrays',              source: 'LeetCode', order: 3 },
+  'binary-search':      { pattern: 'Binary Search',       category: 'Arrays',              source: 'LeetCode', order: 4 },
+  'merge-intervals':    { pattern: 'Intervals',           category: 'Arrays',              source: 'LeetCode', order: 5 },
+  'longest-substring-without-repeating-characters': { pattern: 'Sliding Window', category: 'Strings', source: 'LeetCode', order: 6 },
+  'reverse-linked-list': { pattern: 'Linked List',        category: 'Linked Lists',        source: 'LeetCode', order: 7 },
+  'climbing-stairs':    { pattern: 'Dynamic Programming', category: 'Dynamic Programming', source: 'LeetCode', order: 8 },
+  'invert-binary-tree': { pattern: 'DFS',                 category: 'Trees',               source: 'LeetCode', order: 9 },
+  'valid-palindrome':   { pattern: 'Two Pointers',        category: 'Strings',             source: 'LeetCode', order: 10 },
+  'longest-common-subsequence': { pattern: 'Dynamic Programming', category: 'Dynamic Programming', source: 'LeetCode', order: 11 },
+  'fibonacci-number':   { pattern: 'Dynamic Programming', category: 'Dynamic Programming', source: 'LeetCode', order: 12 },
+};
+
+// Add new fields to each problem
+const enrichedProblems = problems.map(p => ({
+  ...p,
+  aiGenerated: false,   // These have manually-written content
+  ...(metadataMap[p.slug] || {}),
+}));
+
 const seedDB = async () => {
   try {
     await connectDB();
     await sequelize.sync({ alter: true });
     console.log('MySQL Connected for Seeding...');
 
-    // Delete existing problems to ensure fresh data
-    await Problem.destroy({ where: {} });
-    console.log('Cleared existing problems.');
+    const forceReseed = process.argv.includes('--force');
 
-    // Insert new seeded problems
-    await Problem.bulkCreate(problems);
-    console.log('✅ 12 Interview Problems Seeded successfully!');
+    if (forceReseed) {
+      // Destructive: clear and re-insert
+      await Problem.destroy({ where: {} });
+      console.log('Cleared existing problems (--force mode).');
+      await Problem.bulkCreate(enrichedProblems);
+      console.log(`✅ ${enrichedProblems.length} Interview Problems Seeded successfully!`);
+    } else {
+      // Upsert: insert if slug doesn't exist, skip if it does
+      let inserted = 0;
+      let skipped = 0;
+      for (const prob of enrichedProblems) {
+        const existing = await Problem.findOne({ where: { slug: prob.slug } });
+        if (existing) {
+          skipped++;
+        } else {
+          await Problem.create(prob);
+          inserted++;
+        }
+      }
+      console.log(`✅ Seeding complete: ${inserted} inserted, ${skipped} skipped (already exist).`);
+      console.log('   Use --force to clear and reseed all.');
+    }
+
+    const total = await Problem.count();
+    console.log(`📚 Total problems in database: ${total}`);
 
     process.exit(0);
   } catch (err) {

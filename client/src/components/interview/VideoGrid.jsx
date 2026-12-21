@@ -11,8 +11,8 @@ import { Video } from 'lucide-react';
 
 const VideoGrid = ({ participants = [], mediaState = {}, localUserId = '', localVideoRef = null }) => {
   // Separate participants by role
-  const interviewer = participants.find(p => p.role === 'interviewer');
-  const candidate   = participants.find(p => p.role === 'candidate');
+  const interviewer = participants.find(p => p.role === 'interviewer') || (participants.length === 1 && participants[0].userId === localUserId && localStorage.getItem('user') && JSON.parse(localStorage.getItem('user')).role === 'interviewer' ? participants[0] : null);
+  const candidate   = participants.find(p => p.role === 'candidate' || p.role === 'student') || (participants.length === 1 && participants[0].userId === localUserId && localStorage.getItem('user') && JSON.parse(localStorage.getItem('user')).role !== 'interviewer' ? participants[0] : null);
 
   // Fallback cards when participants haven't loaded yet
   const renderCard = (participant, fallbackRole) => {
@@ -30,13 +30,15 @@ const VideoGrid = ({ participants = [], mediaState = {}, localUserId = '', local
     }
     const ms = mediaState[participant.userId] || {};
     const isLocal = participant.userId === localUserId;
+    const hasStream = Boolean(ms.stream);
+    
     return (
       <VideoCard
         key={participant.userId}
         name={participant.name}
         role={participant.role || fallbackRole}
         isSpeaking={ms.isSpeaking  || false}
-        isCameraOff={ms.isCameraOff !== undefined ? ms.isCameraOff : true}
+        isCameraOff={ms.isCameraOff !== undefined ? ms.isCameraOff : !hasStream}
         isMuted={ms.isMuted         !== undefined ? ms.isMuted     : false}
         stream={ms.stream           || null}
         isLocal={isLocal}

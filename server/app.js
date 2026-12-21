@@ -13,9 +13,15 @@ const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
 const app = express();
 
+const allowedOrigins = Array.from(new Set([
+  process.env.CLIENT_URL,
+  'http://localhost:5173',
+  'http://localhost:5175',
+].filter(Boolean)));
+
 // ── Core Middleware ─────────────────────────────────
 app.use(cors({
-  origin:      process.env.CLIENT_URL || 'http://localhost:5173',
+  origin:      allowedOrigins,
   credentials: true,
 }));
 app.use(express.json({ limit: '10mb' }));
